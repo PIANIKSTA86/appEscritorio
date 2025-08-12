@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Asientos Contables - SM2 Cloud{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-book"></i> Asientos Contables</h2>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('accounting.add_journal_entry') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nuevo Asiento
+                </a>
+                <a href="{{ url_for('accounting.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" class="form-control" name="search" value="{{ search }}" 
+                               placeholder="Número, referencia o descripción...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Período</label>
+                        <select class="form-select" name="period_id">
+                            <option value="">Todos los períodos</option>
+                            {% for period in periods %}
+                            <option value="{{ period.id }}" {% if period.id|string == period_id %}selected{% endif %}>
+                                {{ period.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Journal Entries Table -->
+        <div class="card">
+            <div class="card-body">
+                {% if entries %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Fecha</th>
+                                <th>Descripción</th>
+                                <th>Referencia</th>
+                                <th>Período</th>
+                                <th>Débito</th>
+                                <th>Crédito</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in entries %}
+                            <tr>
+                                <td class="fw-bold">{{ entry.entry_number }}</td>
+                                <td>{{ entry.entry_date.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    {{ entry.description[:40] }}{% if entry.description|length > 40 %}...{% endif %}
+                                </td>
+                                <td>{{ entry.reference or '-' }}</td>
+                                <td>
+                                    {% if entry.period %}
+                                    <span class="badge bg-info">{{ entry.period.name }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Sin período</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end fw-bold text-success">
+                                    ${{ "{:,.2f}".format(entry.total_debit) }}
+                                </td>
+                                <td class="text-end fw-bold text-danger">
+                                    ${{ "{:,.2f}".format(entry.total_credit) }}
+                                </td>
+                                <td>
+                                    <span class="badge {{ 'bg-success' if entry.status == 'POSTED' else 'bg-warning' if entry.status == 'DRAFT' else 'bg-secondary' }}">
+                                        {{ 'Contabilizado' if entry.status == 'POSTED' else 'Borrador' if entry.status == 'DRAFT' else 'Anulado' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('accounting.view_journal_entry', id=entry.id) }}" 
+                                           class="btn btn-outline-primary" title="Ver detalle">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if entry.status == 'DRAFT' %}
+                                        <button class="btn btn-outline-success" title="Contabilizar"
+                                                onclick="postEntry({{ entry.id }}, '{{ entry.entry_number }}')">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger" title="Eliminar"
+                                                onclick="deleteEntry({{ entry.id }}, '{{ entry.entry_number }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light fw-bold">
+                                <td colspan="5" class="text-end">TOTALES:</td>
+                                <td class="text-end text-success">
+                                    ${{ "{:,.2f}".format(entries|sum(attribute='total_debit')|default(0)) }}
+                                </td>
+                                <td class="text-end text-danger">
+                                    ${{ "{:,.2f}".format(entries|sum(attribute='total_credit')|default(0)) }}
+                                </td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if pagination.pages > 1 %}
+                <nav class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('accounting.journal_entries', page=pagination.prev_num, search=search, period_id=period_id) }}">Anterior</a>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                        {% if page_num %}
+                        {% if page_num != pagination.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('accounting.journal_entries', page=page_num, search=search, period_id=period_id) }}">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">…</span>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('accounting.journal_entries', page=pagination.next_num, search=search, period_id=period_id) }}">Siguiente</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="alert alert-info text-center">
+                    <h5><i class="fas fa-book-open"></i> Sin Asientos Contables</h5>
+                    <p>No se encontraron asientos contables con los criterios especificados.</p>
+                    {% if search or period_id %}
+                    <a href="{{ url_for('accounting.journal_entries') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-list"></i> Ver Todos los Asientos
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('accounting.add_journal_entry') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Crear Primer Asiento
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function postEntry(entryId, entryNumber) {
+    if (confirm(`¿Contabilizar el asiento ${entryNumber}?\n\nUna vez contabilizado no se podrá modificar.`)) {
+        // Aquí se implementaría la llamada AJAX para contabilizar
+        console.log('Contabilizando asiento:', entryId);
+        // window.location.reload();
+    }
+}
+
+function deleteEntry(entryId, entryNumber) {
+    if (confirm(`¿Eliminar el asiento ${entryNumber}?\n\nEsta acción no se puede deshacer.`)) {
+        // Aquí se implementaría la llamada AJAX para eliminar
+        console.log('Eliminando asiento:', entryId);
+        // window.location.reload();
+    }
+}
+</script>
+{% endblock %}

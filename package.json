@@ -1,0 +1,17 @@
+{
+  "name": "sm2_dev_desktop",
+  "version": "1.0.0",
+  "description": "Desktop version of the sm2_dev project using Electron.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-packager . sm2_dev --platform=win32 --arch=x64 --out=dist --overwrite"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.1.5"
+  },
+  "devDependencies": {
+    "electron": "^26.0.0",
+    "electron-packager": "^17.1.0"
+  }
+}

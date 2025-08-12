@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Asiento Contable - SM2 Cloud{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-plus"></i> Nuevo Asiento Contable - Partida Doble</h2>
+            <a href="{{ url_for('accounting.journal_entries') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a Asientos
+            </a>
+        </div>
+
+        <form method="POST" id="journalEntryForm">
+            <div class="row">
+                <!-- Información General -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-info-circle"></i> Información General
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Fecha del Asiento <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" name="entry_date" required
+                                               value="{{ date.today() }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Período Contable</label>
+                                        <select class="form-select" name="period_id">
+                                            <option value="">Seleccionar período</option>
+                                            {% for period in periods %}
+                                            <option value="{{ period.id }}">{{ period.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Referencia</label>
+                                        <input type="text" class="form-control" name="reference" 
+                                               placeholder="Número de factura, recibo, etc.">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descripción del Asiento <span class="text-danger">*</span></label>
+                                <textarea class="form-control" name="description" rows="2" required
+                                          placeholder="Descripción general del asiento contable"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Débitos -->
+                    <div class="card mt-3">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-plus-circle text-success"></i> Débitos
+                            </h5>
+                            <button type="button" class="btn btn-sm btn-success" onclick="addDebitRow()">
+                                <i class="fas fa-plus"></i> Agregar Débito
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="debitRows">
+                                <!-- Fila de débito inicial -->
+                                <div class="row debit-row mb-2">
+                                    <div class="col-md-3">
+                                        <select class="form-select account-select" name="debit_account_id" required>
+                                            <option value="">Seleccionar cuenta</option>
+                                            {% for account in accounts %}
+                                            <option value="{{ account.id }}">{{ account.code }} - {{ account.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="number" step="0.01" class="form-control debit-amount" 
+                                               name="debit_amount" placeholder="Valor débito" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="text" class="form-control" name="debit_description" 
+                                               placeholder="Descripción">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" name="debit_third_party_id">
+                                            <option value="">Sin tercero</option>
+                                            {% for party in third_parties %}
+                                            <option value="{{ party.id }}">{{ party.first_name }} {{ party.last_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="text" class="form-control" name="debit_reference" 
+                                               placeholder="Documento">
+                                    </div>
+                                    <div class="col-md-1">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <strong>Total Débitos: $<span id="totalDebits">0.00</span></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Créditos -->
+                    <div class="card mt-3">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-minus-circle text-danger"></i> Créditos
+                            </h5>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="addCreditRow()">
+                                <i class="fas fa-plus"></i> Agregar Crédito
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="creditRows">
+                                <!-- Fila de crédito inicial -->
+                                <div class="row credit-row mb-2">
+                                    <div class="col-md-3">
+                                        <select class="form-select account-select" name="credit_account_id" required>
+                                            <option value="">Seleccionar cuenta</option>
+                                            {% for account in accounts %}
+                                            <option value="{{ account.id }}">{{ account.code }} - {{ account.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="number" step="0.01" class="form-control credit-amount" 
+                                               name="credit_amount" placeholder="Valor crédito" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="text" class="form-control" name="credit_description" 
+                                               placeholder="Descripción">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" name="credit_third_party_id">
+                                            <option value="">Sin tercero</option>
+                                            {% for party in third_parties %}
+                                            <option value="{{ party.id }}">{{ party.first_name }} {{ party.last_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="text" class="form-control" name="credit_reference" 
+                                               placeholder="Documento">
+                                    </div>
+                                    <div class="col-md-1">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <strong>Total Créditos: $<span id="totalCredits">0.00</span></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel de Resumen -->
+                <div class="col-lg-4">
+                    <div class="card position-sticky" style="top: 20px;">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-calculator"></i> Resumen del Asiento
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Total Débitos:</span>
+                                <span class="fw-bold text-success">$<span id="summaryDebits">0.00</span></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Total Créditos:</span>
+                                <span class="fw-bold text-danger">$<span id="summaryCredits">0.00</span></span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="fw-bold">Diferencia:</span>
+                                <span class="fw-bold" id="summaryDifference">$0.00</span>
+                            </div>
+                            
+                            <div id="balanceStatus" class="alert alert-warning">
+                                <small><i class="fas fa-exclamation-triangle"></i> El asiento debe estar balanceado</small>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary" id="saveBtn" disabled>
+                                    <i class="fas fa-save"></i> Guardar Asiento
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="calculateBalance()">
+                                    <i class="fas fa-calculator"></i> Verificar Balance
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ayuda -->
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-question-circle"></i> Ayuda - Partida Doble
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <small>
+                                    <strong>Principio de Partida Doble:</strong><br>
+                                    Todo asiento contable debe tener al menos una cuenta deudora y una cuenta acreedora, 
+                                    y la suma de débitos debe ser igual a la suma de créditos.
+                                </small>
+                            </div>
+                            <h6 class="small">Recordatorio:</h6>
+                            <ul class="small">
+                                <li><strong>Débitos:</strong> Aumentan activos y gastos</li>
+                                <li><strong>Créditos:</strong> Aumentan pasivos, patrimonio e ingresos</li>
+                                <li>Débitos = Créditos (siempre)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let debitRowCount = 1;
+let creditRowCount = 1;
+
+function addDebitRow() {
+    const debitRows = document.getElementById('debitRows');
+    const newRow = document.querySelector('.debit-row').cloneNode(true);
+    
+    // Limpiar valores
+    newRow.querySelectorAll('input, select').forEach(input => {
+        if (input.type !== 'button') {
+            input.value = '';
+        }
+    });
+    
+    debitRows.appendChild(newRow);
+    debitRowCount++;
+    calculateBalance();
+}
+
+function addCreditRow() {
+    const creditRows = document.getElementById('creditRows');
+    const newRow = document.querySelector('.credit-row').cloneNode(true);
+    
+    // Limpiar valores
+    newRow.querySelectorAll('input, select').forEach(input => {
+        if (input.type !== 'button') {
+            input.value = '';
+        }
+    });
+    
+    creditRows.appendChild(newRow);
+    creditRowCount++;
+    calculateBalance();
+}
+
+function removeRow(button) {
+    const row = button.closest('.row');
+    const isDebitRow = row.classList.contains('debit-row');
+    const isLastRow = isDebitRow ? 
+        document.querySelectorAll('.debit-row').length <= 1 :
+        document.querySelectorAll('.credit-row').length <= 1;
+    
+    if (!isLastRow) {
+        row.remove();
+        calculateBalance();
+    }
+}
+
+function calculateBalance() {
+    let totalDebits = 0;
+    let totalCredits = 0;
+    
+    // Sumar débitos
+    document.querySelectorAll('.debit-amount').forEach(input => {
+        const value = parseFloat(input.value) || 0;
+        totalDebits += value;
+    });
+    
+    // Sumar créditos
+    document.querySelectorAll('.credit-amount').forEach(input => {
+        const value = parseFloat(input.value) || 0;
+        totalCredits += value;
+    });
+    
+    // Actualizar totales
+    document.getElementById('totalDebits').textContent = totalDebits.toFixed(2);
+    document.getElementById('totalCredits').textContent = totalCredits.toFixed(2);
+    document.getElementById('summaryDebits').textContent = totalDebits.toFixed(2);
+    document.getElementById('summaryCredits').textContent = totalCredits.toFixed(2);
+    
+    const difference = totalDebits - totalCredits;
+    document.getElementById('summaryDifference').textContent = difference.toFixed(2);
+    
+    // Actualizar estado del balance
+    const balanceStatus = document.getElementById('balanceStatus');
+    const saveBtn = document.getElementById('saveBtn');
+    
+    if (Math.abs(difference) < 0.01 && totalDebits > 0) {
+        balanceStatus.className = 'alert alert-success';
+        balanceStatus.innerHTML = '<small><i class="fas fa-check-circle"></i> Asiento balanceado correctamente</small>';
+        saveBtn.disabled = false;
+    } else if (difference === 0 && totalDebits === 0) {
+        balanceStatus.className = 'alert alert-warning';
+        balanceStatus.innerHTML = '<small><i class="fas fa-exclamation-triangle"></i> Ingrese valores para balancear</small>';
+        saveBtn.disabled = true;
+    } else {
+        balanceStatus.className = 'alert alert-danger';
+        const message = difference > 0 ? 'Débitos exceden créditos' : 'Créditos exceden débitos';
+        balanceStatus.innerHTML = `<small><i class="fas fa-times-circle"></i> ${message} por $${Math.abs(difference).toFixed(2)}</small>`;
+        saveBtn.disabled = true;
+    }
+}
+
+// Event listeners para recalcular automáticamente
+document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('debit-amount') || e.target.classList.contains('credit-amount')) {
+        calculateBalance();
+    }
+});
+
+// Calcular balance inicial
+calculateBalance();
+</script>
+{% endblock %}

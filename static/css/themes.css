@@ -1,0 +1,248 @@
+/* Updated Theme Color Variables for Light Palette */
+:root {
+  --theme-primary: #007bff; /* Base Blue */
+  --theme-primary-rgb: 0, 123, 255;
+  --theme-secondary: #f8f9fa; /* Light Gray */
+  --theme-success: #28a745; /* Green */
+  --theme-info: #17a2b8; /* Cyan */
+  --theme-warning: #ffc107; /* Yellow */
+  --theme-danger: #dc3545; /* Red */
+  --theme-light: #ffffff; /* White */
+  --theme-dark: #343a40; /* Dark Gray */
+}
+
+/* Light Blue Theme */
+.theme-light-blue {
+  --theme-primary: #007bff;
+  --theme-primary-dark: #0056b3;
+  --theme-primary-light: #cce5ff;
+  --theme-background: #f8f9fa;
+  --theme-text: #212529;
+}
+
+/* Apply theme colors to Bootstrap components */
+.theme-light-blue .btn-primary {
+  background-color: var(--theme-primary);
+  border-color: var(--theme-primary);
+}
+
+.theme-light-blue .btn-primary:hover {
+  background-color: var(--theme-primary-dark);
+  border-color: var(--theme-primary-dark);
+}
+
+.theme-light-blue .btn-outline-primary {
+  color: var(--theme-primary);
+  border-color: var(--theme-primary);
+}
+
+.theme-light-blue .btn-outline-primary:hover {
+  background-color: var(--theme-primary);
+  border-color: var(--theme-primary);
+}
+
+/* Navigation bar theming */
+.theme-light-blue .navbar-brand {
+  color: var(--theme-primary) !important;
+}
+
+/* Form controls theming */
+.theme-light-blue .form-control:focus,
+.theme-light-blue .form-select:focus {
+  border-color: var(--theme-primary-light);
+  box-shadow: 0 0 0 0.2rem rgba(var(--theme-primary-rgb), 0.25);
+}
+
+/* Progress bars */
+.theme-light-blue .progress-bar {
+  background-color: var(--theme-primary);
+}
+
+/* Badges */
+.theme-light-blue .badge.bg-primary {
+  background-color: var(--theme-primary) !important;
+}
+
+/* Links */
+.theme-light-blue a {
+  color: var(--theme-primary);
+}
+
+.theme-light-blue a:hover {
+  color: var(--theme-primary-dark);
+}
+
+/* Custom components theming */
+.theme-light-blue .card-header.bg-primary {
+  background-color: var(--theme-primary) !important;
+}
+
+/* Alert theming */
+.theme-light-blue .alert-primary {
+  color: var(--theme-primary-dark);
+  background-color: rgba(var(--theme-primary-rgb), 0.1);
+  border-color: rgba(var(--theme-primary-rgb), 0.2);
+}
+
+/* Spinner theming */
+.theme-light-blue .spinner-border.text-primary {
+  color: var(--theme-primary) !important;
+}
+
+/* Dropdown theming */
+.theme-light-blue .dropdown-item.active {
+  background-color: var(--theme-primary);
+}
+
+/* Pagination theming */
+.theme-light-blue .page-link {
+  color: var(--theme-primary);
+}
+
+.theme-light-blue .page-item.active .page-link {
+  background-color: var(--theme-primary);
+  border-color: var(--theme-primary);
+}
+
+/* Custom POS styles */
+.pos-product-card:hover {
+  border-color: var(--theme-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(var(--theme-primary-rgb), 0.25);
+}
+
+/* Theme-specific gradients */
+.theme-light-blue .bg-gradient-primary {
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+}
+
+/* Theme transition animations */
+.theme-light-blue {
+  transition: all 0.3s ease;
+}
+
+.theme-light-blue *,
+.theme-light-blue * {
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Custom scrollbar theming */
+.theme-light-blue ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--theme-primary);
+}
+
+/* Table theming */
+.theme-light-blue .table-primary {
+  background-color: rgba(var(--theme-primary-rgb), 0.1);
+}
+
+/* Input group theming */
+.theme-light-blue .input-group-text {
+  background-color: rgba(var(--theme-primary-rgb), 0.1);
+  border-color: var(--theme-primary);
+  color: var(--theme-primary);
+}
+
+/* List group theming */
+.theme-light-blue .list-group-item.active {
+  background-color: var(--theme-primary);
+  border-color: var(--theme-primary);
+}
+
+/* Toast theming */
+.theme-light-blue .toast-header {
+  background-color: rgba(var(--theme-primary-rgb), 0.1);
+  color: var(--theme-primary);
+}
+
+/* Switch theming */
+.theme-light-blue .form-check-input:checked {
+  background-color: var(--theme-primary);
+  border-color: var(--theme-primary);
+}
+
+/* Custom utility classes for themes */
+.theme-light-blue .text-theme,
+.theme-light-blue .bg-theme,
+.theme-light-blue .border-theme {
+  color: var(--theme-primary) !important;
+  background-color: var(--theme-primary) !important;
+  border-color: var(--theme-primary) !important;
+}
+
+/* Dark mode adjustments for themes */
+[data-bs-theme="dark"] .theme-light-blue {
+  --theme-primary-light: var(--theme-primary);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .theme-light-blue {
+    --theme-primary-light: var(--theme-primary-dark);
+  }
+}
+
+/* Responsive theme adjustments */
+@media (max-width: 768px) {
+  .theme-light-blue .btn {
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* Print styles - ensure themes don't interfere with printing */
+@media print {
+  .theme-light-blue {
+    --theme-primary: #000000;
+    --theme-primary-dark: #000000;
+    --theme-primary-light: #666666;
+  }
+}
+
+/* Loading animation with theme colors */
+@keyframes theme-pulse {
+  0% {
+    background-color: rgba(var(--theme-primary-rgb), 0.1);
+  }
+  50% {
+    background-color: rgba(var(--theme-primary-rgb), 0.3);
+  }
+  100% {
+    background-color: rgba(var(--theme-primary-rgb), 0.1);
+  }
+}
+
+.theme-loading {
+  animation: theme-pulse 1.5s ease-in-out infinite;
+}
+
+/* Theme selector component */
+.theme-selector {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: rgba(var(--bs-secondary-rgb), 0.1);
+}
+
+.theme-option {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.theme-option:hover {
+  transform: scale(1.1);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.theme-option.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--theme-primary);
+}
+
+.theme-option.blue { background-color: #007bff; }
+.theme-option.green { background-color: #28a745; }
+.theme-option.purple { background-color: #6f42c1; }
+.theme-option.orange { background-color: #fd7e14; }

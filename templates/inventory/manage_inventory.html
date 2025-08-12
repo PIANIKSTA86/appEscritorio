@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Administrar Líneas de Inventario</h1>
+<div>
+    <form id="add-line-form">
+        <input type="text" id="line-name" placeholder="Nombre de la línea" required>
+        <textarea id="line-description" placeholder="Descripción"></textarea>
+        <button type="submit">Añadir Línea</button>
+    </form>
+</div>
+<div id="lines-list">
+    <!-- Aquí se cargarán las líneas de inventario -->
+</div>
+
+<h1>Administrar Grupos de Inventario</h1>
+<div>
+    <form id="add-group-form">
+        <input type="text" id="group-name" placeholder="Nombre del grupo" required>
+        <textarea id="group-description" placeholder="Descripción"></textarea>
+        <select id="line-select">
+            <!-- Opciones dinámicas de líneas -->
+        </select>
+        <button type="submit">Añadir Grupo</button>
+    </form>
+</div>
+<div id="groups-list">
+    <!-- Aquí se cargarán los grupos de inventario -->
+</div>
+{% endblock %}
